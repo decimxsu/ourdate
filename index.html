@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="style.css" />
+    <script src="page-transitions.js" defer></script>
+  </head>
+  <body>
+    <div class="container">
+      <div>
+        <h1 class="header_text">Do you wanna go out with me?</h1>
+      </div>
+      <p>
+        Please say yes!
+      </p>
+      
+      <div class="gif_container">
+        <img
+          src="https://i.postimg.cc/pdNqPxx1/milk-and-mocha-cute.gif"
+          alt="Cute animated illustration"
+        />
+      </div>
+      <div class="buttons">
+        <button class="btn" id="yesButton" onclick="nextPage()">Yes</button>
+        <button
+          class="btn"
+          id="noButton"
+          onmouseover="moveButton()"
+          onclick="moveButton()"
+        >
+          No
+        </button>
+
+        <script>
+          function nextPage() {
+            window.navigateToPage("Yes.html");
+          }
+
+          function moveButton() {
+            var button = document.getElementById("noButton");
+            button.style.position = "fixed";
+            var x =
+              Math.random() *
+              (window.innerWidth -
+                button.offsetWidth -
+                20) +
+              10;
+            var y =
+              Math.random() *
+              (window.innerHeight -
+                button.offsetHeight -
+                20) +
+              10;
+            button.style.left = `${x}px`;
+            button.style.top = `${y}px`;
+          }
+        </script>
+      </div>
+    </div>
+  </body>
+</html>

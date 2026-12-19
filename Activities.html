@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose an Activity</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="page-transitions.js" defer></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1 class="header_text">Choose Our Activity</h1>
+      <p>What should we do together?</p>
+
+      <form class="date-form" onsubmit="finishPlan(event)">
+        <div class="choice-grid three">
+          <label class="choice">
+            <input type="radio" name="activity" value="Movie" />
+            <span class="choice-card"><span>🎬</span><span>Movie</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="activity" value="Arcade" />
+            <span class="choice-card"><span>🕹️</span><span>Arcade</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="activity" value="Cuddle" />
+            <span class="choice-card"><span>🧸</span><span>Cuddle</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="activity" value="Sleep" />
+            <span class="choice-card"><span>🌙</span><span>Sleep</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="activity" value="Picnic" />
+            <span class="choice-card"><span>🧺</span><span>Picnic</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="activity" value="Stargazing" />
+            <span class="choice-card"><span>⭐</span><span>Stargazing</span></span>
+          </label>
+        </div>
+        <div class="custom-choice">
+          <span class="custom-choice-icon" aria-hidden="true">✨</span>
+          <div class="custom-choice-content">
+            <label for="customActivity">Want to do something else?</label>
+            <input
+              id="customActivity"
+              type="text"
+              maxlength="60"
+              placeholder="Type your activity idea here"
+              autocomplete="off"
+            />
+            <span class="custom-choice-hint">Your idea will replace a selection above.</span>
+          </div>
+        </div>
+        <p class="choice-error" id="choiceError" role="alert" hidden>Choose an activity or type your own.</p>
+        <div class="buttons">
+          <button class="btn secondary-btn" type="button" onclick="navigateBack()">Back</button>
+          <button class="btn" type="submit">Finish</button>
+        </div>
+      </form>
+
+      <script>
+        function finishPlan(event) {
+          event.preventDefault();
+          const params = new URLSearchParams(window.location.search);
+          const customActivity = document.getElementById("customActivity");
+          const selectedActivity = document.querySelector('input[name="activity"]:checked');
+          const activity = customActivity.value.trim() || (selectedActivity && selectedActivity.value);
+          if (!activity) {
+            document.getElementById("choiceError").hidden = false;
+            customActivity.focus();
+            return;
+          }
+          document.getElementById("choiceError").hidden = true;
+          params.set("activity", activity);
+          window.navigateToPage(`Summary.html?${params.toString()}`);
+        }
+
+        document.querySelectorAll('input[name="activity"]').forEach((choice) => {
+          choice.addEventListener("change", () => {
+            document.getElementById("customActivity").value = "";
+            document.getElementById("choiceError").hidden = true;
+          });
+        });
+
+        document.getElementById("customActivity").addEventListener("input", (event) => {
+          if (event.target.value.trim()) {
+            document.querySelectorAll('input[name="activity"]').forEach((choice) => {
+              choice.checked = false;
+            });
+          }
+          document.getElementById("choiceError").hidden = true;
+        });
+      </script>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose a Time</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="page-transitions.js" defer></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1 class="header_text">Pick a Time</h1>
+      <p>Now choose when we should meet.</p>
+      <div class="selection-summary" id="dateSummary"></div>
+
+      <form class="date-form time-form" onsubmit="confirmDate(event)">
+        <div class="clock-picker" id="clockPicker">
+          <label for="clockTrigger">Time</label>
+          <input type="hidden" id="timeInput" />
+          <button
+            class="clock-trigger"
+            id="clockTrigger"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="clockPopover"
+          >
+            <span class="clock-icon" aria-hidden="true">◷</span>
+            <span id="triggerTime">Choose a time</span>
+            <span class="clock-chevron" aria-hidden="true">⌄</span>
+          </button>
+
+          <section
+            class="clock-popover"
+            id="clockPopover"
+            role="dialog"
+            aria-label="Choose a time"
+            hidden
+          >
+            <div class="digital-clock" aria-live="polite">
+              <span class="digital-time" id="digitalTime">07:00</span>
+              <span class="digital-period" id="digitalPeriod">PM</span>
+            </div>
+            <div class="clock-controls">
+              <label>
+                <span>Hour</span>
+                <select id="hourSelect" aria-label="Hour"></select>
+              </label>
+              <span class="time-separator" aria-hidden="true">:</span>
+              <label>
+                <span>Minute</span>
+                <select id="minuteSelect" aria-label="Minute"></select>
+              </label>
+              <label class="period-control">
+                <span>Period</span>
+                <select id="periodSelect" aria-label="AM or PM">
+                  <option value="AM">AM</option>
+                  <option value="PM" selected>PM</option>
+                </select>
+              </label>
+            </div>
+            <div class="clock-actions">
+              <button class="clock-cancel" id="cancelTime" type="button">Cancel</button>
+              <button class="clock-set" id="setTime" type="button">Set time</button>
+            </div>
+          </section>
+        </div>
+        <div class="buttons">
+          <button class="btn secondary-btn" type="button" onclick="navigateBack()">Back</button>
+          <button class="btn" type="submit">Confirm</button>
+        </div>
+      </form>
+
+      <script>
+        const dateValue = new URLSearchParams(window.location.search).get("date");
+        const dateSummary = document.getElementById("dateSummary");
+
+        if (dateValue) {
+          const date = new Date(`${dateValue}T00:00`);
+          dateSummary.textContent = date.toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+          });
+        } else {
+          dateSummary.textContent = "Your selected date";
+        }
+
+        const clockPicker = document.getElementById("clockPicker");
+        const clockTrigger = document.getElementById("clockTrigger");
+        const clockPopover = document.getElementById("clockPopover");
+        const hourSelect = document.getElementById("hourSelect");
+        const minuteSelect = document.getElementById("minuteSelect");
+        const periodSelect = document.getElementById("periodSelect");
+        const timeInput = document.getElementById("timeInput");
+
+        for (let hour = 1; hour <= 12; hour += 1) {
+          hourSelect.add(new Option(String(hour).padStart(2, "0"), String(hour)));
+        }
+        for (let minute = 0; minute < 60; minute += 1) {
+          const value = String(minute).padStart(2, "0");
+          minuteSelect.add(new Option(value, value));
+        }
+        hourSelect.value = "7";
+        minuteSelect.value = "00";
+
+        function updateClockPreview() {
+          document.getElementById("digitalTime").textContent =
+            `${String(hourSelect.value).padStart(2, "0")}:${minuteSelect.value}`;
+          document.getElementById("digitalPeriod").textContent = periodSelect.value;
+        }
+
+        function closeClockPicker() {
+          clockPopover.hidden = true;
+          clockTrigger.setAttribute("aria-expanded", "false");
+        }
+
+        clockTrigger.addEventListener("click", () => {
+          clockPopover.hidden = !clockPopover.hidden;
+          clockTrigger.setAttribute("aria-expanded", String(!clockPopover.hidden));
+          if (!clockPopover.hidden) hourSelect.focus();
+        });
+
+        [hourSelect, minuteSelect, periodSelect].forEach((select) => {
+          select.addEventListener("change", updateClockPreview);
+        });
+
+        document.getElementById("cancelTime").addEventListener("click", () => {
+          closeClockPicker();
+          clockTrigger.focus();
+        });
+
+        document.getElementById("setTime").addEventListener("click", () => {
+          let hour = Number(hourSelect.value);
+          if (periodSelect.value === "PM" && hour !== 12) hour += 12;
+          if (periodSelect.value === "AM" && hour === 12) hour = 0;
+          const value = `${String(hour).padStart(2, "0")}:${minuteSelect.value}`;
+          timeInput.value = value;
+          document.getElementById("triggerTime").textContent =
+            `${String(hourSelect.value).padStart(2, "0")}:${minuteSelect.value} ${periodSelect.value}`;
+          closeClockPicker();
+          clockTrigger.focus();
+        });
+
+        document.addEventListener("click", (event) => {
+          if (!clockPicker.contains(event.target)) closeClockPicker();
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !clockPopover.hidden) {
+            closeClockPicker();
+            clockTrigger.focus();
+          }
+        });
+
+        function confirmDate(event) {
+          event.preventDefault();
+          const time = timeInput.value;
+          if (!time) {
+            clockTrigger.focus();
+            clockPopover.hidden = false;
+            clockTrigger.setAttribute("aria-expanded", "true");
+            return;
+          }
+          window.navigateToPage(
+            `Food.html?date=${encodeURIComponent(dateValue || "")}` +
+            `&time=${encodeURIComponent(time)}`
+          );
+        }
+      </script>
+    </div>
+  </body>
+</html>

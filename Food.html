@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose Some Food</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="page-transitions.js" defer></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1 class="header_text">Choose the Food</h1>
+      <p>What are we craving?</p>
+
+      <form class="date-form" onsubmit="goToActivities(event)">
+        <div class="choice-grid three">
+          <label class="choice">
+            <input type="radio" name="food" value="Pizza" />
+            <span class="choice-card"><span>🍕</span><span>Pizza</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="food" value="Sushi" />
+            <span class="choice-card"><span>🍣</span><span>Sushi</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="food" value="Burgers" />
+            <span class="choice-card"><span>🍔</span><span>Burgers</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="food" value="Dessert" />
+            <span class="choice-card"><span>🍰</span><span>Dessert</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="food" value="Korean BBQ" />
+            <span class="choice-card"><span>🥩</span><span>Korean BBQ</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="food" value="Chicken" />
+            <span class="choice-card"><span>🍗</span><span>Chicken</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="food" value="Takoyaki" />
+            <span class="choice-card"><span>🐙</span><span>Takoyaki</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="food" value="Samgyup" />
+            <span class="choice-card"><span>🥓</span><span>Samgyup</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="food" value="Surprise me" />
+            <span class="choice-card"><span>✨</span><span>Surprise me</span></span>
+          </label>
+        </div>
+        <div class="custom-choice">
+          <span class="custom-choice-icon" aria-hidden="true">✍️</span>
+          <div class="custom-choice-content">
+            <label for="customFood">Have another craving?</label>
+            <input
+              id="customFood"
+              type="text"
+              maxlength="60"
+              placeholder="Type your food idea here"
+              autocomplete="off"
+            />
+            <span class="custom-choice-hint">Your idea will replace a selection above.</span>
+          </div>
+        </div>
+        <p class="choice-error" id="choiceError" role="alert" hidden>Choose a food option or type your own.</p>
+        <div class="buttons">
+          <button class="btn secondary-btn" type="button" onclick="navigateBack()">Back</button>
+          <button class="btn" type="submit">Choose Activity</button>
+        </div>
+      </form>
+
+      <script>
+        function goToActivities(event) {
+          event.preventDefault();
+          const params = new URLSearchParams(window.location.search);
+          const customFood = document.getElementById("customFood");
+          const selectedFood = document.querySelector('input[name="food"]:checked');
+          const food = customFood.value.trim() || (selectedFood && selectedFood.value);
+          if (!food) {
+            document.getElementById("choiceError").hidden = false;
+            customFood.focus();
+            return;
+          }
+          document.getElementById("choiceError").hidden = true;
+          params.set("food", food);
+          window.navigateToPage(`Activities.html?${params.toString()}`);
+        }
+
+        document.querySelectorAll('input[name="food"]').forEach((choice) => {
+          choice.addEventListener("change", () => {
+            document.getElementById("customFood").value = "";
+            document.getElementById("choiceError").hidden = true;
+          });
+        });
+
+        document.getElementById("customFood").addEventListener("input", (event) => {
+          if (event.target.value.trim()) {
+            document.querySelectorAll('input[name="food"]').forEach((choice) => {
+              choice.checked = false;
+            });
+          }
+          document.getElementById("choiceError").hidden = true;
+        });
+      </script>
+    </div>
+  </body>
+</html>

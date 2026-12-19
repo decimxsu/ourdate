@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our Date Plan</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="page-transitions.js" defer></script>
+  </head>
+  <body>
+    <main class="container summary-container">
+      <div class="summary-heart" aria-hidden="true">💗</div>
+      <h1 class="header_text">Our Date Plan</h1>
+      <p>It's official! Here's what we're looking forward to.</p>
+
+      <section class="summary-list" aria-label="Your date choices">
+        <div class="summary-item">
+          <span class="summary-item-icon" aria-hidden="true">📅</span>
+          <div>
+            <span class="summary-item-label">Date</span>
+            <span class="summary-item-value" id="summaryDate">Not selected</span>
+          </div>
+        </div>
+        <div class="summary-item">
+          <span class="summary-item-icon" aria-hidden="true">⏰</span>
+          <div>
+            <span class="summary-item-label">Time</span>
+            <span class="summary-item-value" id="summaryTime">Not selected</span>
+          </div>
+        </div>
+        <div class="summary-item">
+          <span class="summary-item-icon" aria-hidden="true">🍽️</span>
+          <div>
+            <span class="summary-item-label">Food</span>
+            <span class="summary-item-value" id="summaryFood">Not selected</span>
+          </div>
+        </div>
+        <div class="summary-item">
+          <span class="summary-item-icon" aria-hidden="true">🎉</span>
+          <div>
+            <span class="summary-item-label">Activity</span>
+            <span class="summary-item-value" id="summaryActivity">Not selected</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="summary-message">Can't wait to spend this time together! ✨</div>
+      <div class="buttons">
+        <button class="btn secondary-btn" type="button" onclick="navigateBack()">Back</button>
+        <a class="btn" href="Date.html">Plan another date</a>
+      </div>
+
+      <script>
+        const params = new URLSearchParams(window.location.search);
+        const plan = {
+          date: params.get("date"),
+          time: params.get("time"),
+          food: params.get("food"),
+          activity: params.get("activity")
+        };
+
+        function renderPlan(details) {
+          if (details.date && /^\d{4}-\d{2}-\d{2}$/.test(details.date)) {
+            const date = new Date(`${details.date}T00:00:00`);
+            if (!Number.isNaN(date.getTime())) {
+              document.getElementById("summaryDate").textContent =
+                date.toLocaleDateString(undefined, {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric"
+                });
+            }
+          }
+
+          if (details.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(details.time)) {
+            document.getElementById("summaryTime").textContent =
+              new Date(`2000-01-01T${details.time}`).toLocaleTimeString(undefined, {
+                hour: "numeric",
+                minute: "2-digit"
+              });
+          }
+
+          document.getElementById("summaryFood").textContent =
+            details.food || "Not selected";
+          document.getElementById("summaryActivity").textContent =
+            details.activity || "Not selected";
+        }
+
+        renderPlan(plan);
+      </script>
+    </main>
+  </body>
+</html>
